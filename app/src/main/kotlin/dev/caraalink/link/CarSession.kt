@@ -73,6 +73,8 @@ class CarSession(
         features.start()
         transport = if (accessory.manufacturer == QdTransport.MANUFACTURER) {
             QdTransport(conn, logger, this, ::onTransportClosed).also { it.start() }
+        } else if (WebLinkTransport.matches(accessory)) {
+            WebLinkTransport(conn, logger, this, ::onTransportClosed).also { it.start() }
         } else {
             AdbTransport(conn, logger, channels(), ::onTransportClosed).also { it.start() }
         }

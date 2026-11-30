@@ -16,4 +16,16 @@
     <usb-accessory
         manufacturer="Neusoft"
         model="QDriveLink" />
+    <!--
+      WebLink (Abalta) head units, from MeowPlay's accessory_filter.xml
+      (github.com/scasia/meowplay). Pioneer AVH/DMH units report Foryouge;
+      others report Abalta's own WebLinkHost, or a generic client model.
+      WebLinkTransport.matches() routes the same set.
+    -->
+    <usb-accessory manufacturer="Abalta Technologies" />
+    <usb-accessory model="WebLinkHost" />
+    <usb-accessory manufacturer="com.foryouge" />
+    <usb-accessory model="XL_AVH" />
+    <usb-accessory model="weblinkClient" />
+    <usb-accessory model="smartlinkClient" />
 </resources>

@@ -536,8 +536,8 @@ class UsbLinkForegroundService : Service() {
 
     private fun scheduleTransportReconnect() {
         val accessory = pendingAccessory ?: return
-        val qd = accessory.manufacturer == QdTransport.MANUFACTURER
-        // QDLink keeps trying while plugged in; an unplug still stops the service through detachReceiver.
+        val qd = accessory.manufacturer == QdTransport.MANUFACTURER || dev.caraalink.link.WebLinkTransport.matches(accessory)
+        // QDLink and WebLink keep trying while plugged in; an unplug still stops the service through detachReceiver.
         if (!qd && transportReconnectAttempts >= MAX_TRANSPORT_RECONNECT_ATTEMPTS) {
             Log.w(TAG, "scheduleTransportReconnect: giving up after $transportReconnectAttempts attempts")
             stopSelfCleanly()
