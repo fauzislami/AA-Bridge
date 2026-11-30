@@ -16,4 +16,27 @@
     <usb-accessory
         manufacturer="Neusoft"
         model="QDriveLink" />
+    <!--
+      WebLink (Abalta) head units, from MeowPlay's accessory_filter.xml
+      (github.com/scasia/meowplay). Pioneer AVH/DMH units report Foryouge;
+      others report Abalta's own WebLinkHost, or a generic client model.
+      WebLinkTransport.matches() routes the same set.
+    -->
+    <usb-accessory manufacturer="Abalta Technologies" />
+    <usb-accessory model="WebLinkHost" />
+    <usb-accessory manufacturer="com.foryouge" />
+    <usb-accessory model="XL_AVH" />
+    <usb-accessory model="weblinkClient" />
+    <usb-accessory model="smartlinkClient" />
+    <!-- JVC KW-M540BT announces com.jvckenwood / "WebLink for JVC" (from an owner's log). -->
+    <usb-accessory manufacturer="com.jvckenwood" />
+    <!--
+      Any other accessory. Brand-specific WebLink units (JVC, Kenwood, Sony...)
+      announce names of their own that point Android at their own host app
+      ("WebLink for JVC"), and without a match here Android only offers to
+      install that app. An element with no attributes matches every accessory;
+      CarSession sends what isn't CarbitLink or QDLink to WebLinkTransport,
+      which logs the name so it can be listed above.
+    -->
+    <usb-accessory />
 </resources>

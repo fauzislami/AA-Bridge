@@ -189,6 +189,13 @@ class MainActivity : ComponentActivity() {
     // the attach intent here instead of onCreate.
     override fun onResume() {
         super.onResume()
+        // What the phone is plugged into right now, whether or not Android handed us the attach.
+        val usb = getSystemService(USB_SERVICE) as UsbManager
+        val attached = usb.accessoryList?.joinToString { a ->
+            "manufacturer=${a.manufacturer} model=${a.model} version=${a.version} description=${a.description} " +
+                "uri=${a.uri} permission=${usb.hasPermission(a)}"
+        }
+        Log.i(TAG, "onResume: USB accessory attached: ${attached ?: "none"}")
         val helped = AppSettings.supportHelped(this)
         val supported = AppSettings.supported(this)
         supportBanner = helped

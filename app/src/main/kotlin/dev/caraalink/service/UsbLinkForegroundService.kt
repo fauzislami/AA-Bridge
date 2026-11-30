@@ -30,7 +30,6 @@ import dev.caraalink.connection.CarLink
 import dev.caraalink.connection.WirelessPhase
 import dev.caraalink.diagnostics.AdbHandshakeProbe
 import dev.caraalink.diagnostics.DiagnosticLogger
-import dev.caraalink.link.QdTransport
 import dev.caraalink.link.SocketTransport
 import dev.caraalink.wireless.CarHello
 import dev.caraalink.wireless.CarMatch
@@ -536,8 +535,8 @@ class UsbLinkForegroundService : Service() {
 
     private fun scheduleTransportReconnect() {
         val accessory = pendingAccessory ?: return
-        val qd = accessory.manufacturer == QdTransport.MANUFACTURER
-        // QDLink keeps trying while plugged in; an unplug still stops the service through detachReceiver.
+        val qd = dev.caraalink.link.CarSession.protocolFor(accessory.manufacturer, accessory.model) != dev.caraalink.link.CarSession.Protocol.CARBITLINK
+        // QDLink and WebLink keep trying while plugged in; an unplug still stops the service through detachReceiver.
         if (!qd && transportReconnectAttempts >= MAX_TRANSPORT_RECONNECT_ATTEMPTS) {
             Log.w(TAG, "scheduleTransportReconnect: giving up after $transportReconnectAttempts attempts")
             stopSelfCleanly()

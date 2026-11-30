@@ -9,7 +9,7 @@ run-name: >-
 
 on:
   push:
-    branches: [main]
+    branches: [feat/weblink-support]
   pull_request:
 
 permissions:
