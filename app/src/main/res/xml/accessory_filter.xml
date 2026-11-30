@@ -28,6 +28,8 @@
     <usb-accessory model="XL_AVH" />
     <usb-accessory model="weblinkClient" />
     <usb-accessory model="smartlinkClient" />
+    <!-- JVC KW-M540BT announces com.jvckenwood / "WebLink for JVC" (from an owner's log). -->
+    <usb-accessory manufacturer="com.jvckenwood" />
     <!--
       Any other accessory. Brand-specific WebLink units (JVC, Kenwood, Sony...)
       announce names of their own that point Android at their own host app

@@ -25,6 +25,7 @@ class CarAALinkApplication : Application() {
         super.onCreate()
         installCrashLogger()
         startSelfLogcatCapture()
+        preferEnglishUnlessArabic()
         dev.caraalink.settings.AppSettings.applyFastVideoDefaults(this)
         // Carry a previous crash's full trace into THIS launch's own log
         // file (a new file per launch -- see DiagnosticLogger.currentFile())
@@ -45,6 +46,23 @@ class CarAALinkApplication : Application() {
         }.getOrDefault("not installed")
         logger.log("phone=${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} android=${android.os.Build.VERSION.RELEASE} " +
             "sdk=${android.os.Build.VERSION.SDK_INT} androidAuto=$androidAuto")
+    }
+
+    /**
+     * The app ships English (default) and Arabic. Android picks Arabic for any phone
+     * that merely lists it as a second language when the first one (Indonesian, say)
+     * has no translation here. Arabic is for phones whose first language is Arabic;
+     * everyone else gets English, unless they chose a language for the app in Settings.
+     */
+    private fun preferEnglishUnlessArabic() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return
+        runCatching {
+            val locales = getSystemService(android.app.LocaleManager::class.java) ?: return
+            if (!locales.applicationLocales.isEmpty) return
+            val system = locales.systemLocales
+            val first = if (system.isEmpty) null else system.get(0).language
+            if (first != "ar") locales.applicationLocales = android.os.LocaleList.forLanguageTags("en")
+        }
     }
 
     /**

@@ -87,6 +87,15 @@ class WebLinkFramesTest {
     }
 
     @Test
+    fun touchEndsOnAnyStateButPressAndMove() {
+        assertFalse(WlFrames.endsTouch(WlFrames.TOUCH_DOWN))
+        assertFalse(WlFrames.endsTouch(WlFrames.TOUCH_MOVE))
+        assertTrue(WlFrames.endsTouch(WlFrames.TOUCH_UP))
+        // A JVC KW-M540BT lifts with 8, not 3.
+        assertTrue(WlFrames.endsTouch(WlFrames.TOUCH_UP_JVC))
+    }
+
+    @Test
     fun bitRateIsReadFromEncoderParams() {
         assertEquals(2_500_000, WebLinkTransport.bitRateFrom("2:bitrate=2500000,maxKeyFrameInterval=30"))
         assertEquals(0, WebLinkTransport.bitRateFrom("2:maxKeyFrameInterval=30"))
@@ -97,6 +106,7 @@ class WebLinkFramesTest {
         assertTrue(WebLinkTransport.matches("com.foryouge", "XL_AVH"))
         assertTrue(WebLinkTransport.matches("Abalta Technologies", "anything"))
         assertTrue(WebLinkTransport.matches("Someone", "weblinkClient"))
+        assertTrue(WebLinkTransport.matches("com.jvckenwood", "WebLink for JVC"))
         assertFalse(WebLinkTransport.matches("Carbit", "CarbitDriverOversea"))
         assertFalse(WebLinkTransport.matches("Neusoft", "QDriveLink"))
     }

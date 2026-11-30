@@ -45,7 +45,13 @@ object WlFrames {
 
     const val TOUCH_DOWN = 1
     const val TOUCH_MOVE = 2
+    /** Pioneer units end a touch with 3. */
     const val TOUCH_UP = 3
+    /** JVC units (KW-M540BT) end a touch with 8. */
+    const val TOUCH_UP_JVC = 8
+
+    /** Anything that isn't a press or a move lifts the finger; the end state differs by brand. */
+    fun endsTouch(state: Int) = state != TOUCH_DOWN && state != TOUCH_MOVE
 
     const val DEFAULT_ENCODER_PARAMS = "2:bitrate=2500000,maxKeyFrameInterval=30"
 
@@ -330,15 +336,21 @@ class WebLinkTransport(
         for (t in WlFrames.parseTouches(p)) {
             if (touches++ < TOUCHES_LOGGED) logger.log("WL touch id=${t.id} state=${t.state} x=${t.x} y=${t.y}")
             // The car display is single-touch; follow the finger that went down first.
-            val ev = when (t.state) {
-                WlFrames.TOUCH_DOWN -> {
-                    if (activeFinger != null) continue
+            val ev = when {
+                t.state == WlFrames.TOUCH_DOWN -> {
+                    val held = activeFinger
+                    if (held != null && held != t.id) continue
+                    // A press on a finger we still think is down means its lift was lost: end that one first.
+                    if (held != null) host.onTouch(MotionEvent.ACTION_UP, t.x, t.y)
                     activeFinger = t.id
                     MotionEvent.ACTION_DOWN
                 }
-                WlFrames.TOUCH_MOVE -> if (activeFinger == t.id) MotionEvent.ACTION_MOVE else continue
-                WlFrames.TOUCH_UP -> if (activeFinger == t.id) { activeFinger = null; MotionEvent.ACTION_UP } else continue
-                else -> continue
+                activeFinger != t.id -> continue
+                t.state == WlFrames.TOUCH_MOVE -> MotionEvent.ACTION_MOVE
+                else -> {
+                    activeFinger = null
+                    MotionEvent.ACTION_UP
+                }
             }
             host.onTouch(ev, t.x, t.y)
         }
@@ -379,7 +391,7 @@ class WebLinkTransport(
     }
 
     companion object {
-        private val MANUFACTURERS = setOf("Abalta Technologies", "com.foryouge")
+        private val MANUFACTURERS = setOf("Abalta Technologies", "com.foryouge", "com.jvckenwood")
         private val MODELS = setOf("WebLinkHost", "XL_AVH", "weblinkClient", "smartlinkClient")
 
         fun matches(accessory: UsbAccessory): Boolean = matches(accessory.manufacturer, accessory.model)
