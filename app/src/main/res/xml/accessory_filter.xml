@@ -28,4 +28,13 @@
     <usb-accessory model="XL_AVH" />
     <usb-accessory model="weblinkClient" />
     <usb-accessory model="smartlinkClient" />
+    <!--
+      Any other accessory. Brand-specific WebLink units (JVC, Kenwood, Sony...)
+      announce names of their own that point Android at their own host app
+      ("WebLink for JVC"), and without a match here Android only offers to
+      install that app. An element with no attributes matches every accessory;
+      CarSession sends what isn't CarbitLink or QDLink to WebLinkTransport,
+      which logs the name so it can be listed above.
+    -->
+    <usb-accessory />
 </resources>

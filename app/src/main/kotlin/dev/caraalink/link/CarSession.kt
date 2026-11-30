@@ -71,12 +71,16 @@ class CarSession(
                 accessoryModel = accessory.model, lastError = null)
         }
         features.start()
-        transport = if (accessory.manufacturer == QdTransport.MANUFACTURER) {
-            QdTransport(conn, logger, this, ::onTransportClosed).also { it.start() }
-        } else if (WebLinkTransport.matches(accessory)) {
-            WebLinkTransport(conn, logger, this, ::onTransportClosed).also { it.start() }
-        } else {
-            AdbTransport(conn, logger, channels(), ::onTransportClosed).also { it.start() }
+        transport = when (protocolFor(accessory.manufacturer, accessory.model)) {
+            Protocol.QDLINK -> QdTransport(conn, logger, this, ::onTransportClosed).also { it.start() }
+            Protocol.CARBITLINK -> AdbTransport(conn, logger, channels(), ::onTransportClosed).also { it.start() }
+            Protocol.WEBLINK -> {
+                if (!WebLinkTransport.matches(accessory)) {
+                    logger.log("Unlisted accessory manufacturer=${accessory.manufacturer} model=${accessory.model} " +
+                        "version=${accessory.version} description=${accessory.description} uri=${accessory.uri} -- trying WebLink")
+                }
+                WebLinkTransport(conn, logger, this, ::onTransportClosed).also { it.start() }
+            }
         }
         return true
     }
@@ -578,8 +582,23 @@ class CarSession(
         }
     }
 
+    enum class Protocol { CARBITLINK, QDLINK, WEBLINK }
+
     companion object {
         private const val TAG = "CarSession"
+        const val CARBIT_MANUFACTURER = "Carbit"
+
+        /**
+         * Which protocol a cable head unit speaks, by the accessory name it announced.
+         * CarbitLink and QDLink have one name each; everything else that reaches us
+         * (accessory_filter.xml claims any accessory) is tried as WebLink, whose
+         * brand-specific units report names of their own.
+         */
+        fun protocolFor(manufacturer: String?, model: String?): Protocol = when {
+            manufacturer == QdTransport.MANUFACTURER -> Protocol.QDLINK
+            manufacturer == CARBIT_MANUFACTURER -> Protocol.CARBITLINK
+            else -> Protocol.WEBLINK
+        }
         private const val APPSTATUS_BACKGROUND = 0x20030
         private const val MAX_PULL_QUEUE = 2
         private const val ENCODER_STALL_MS = 200L
